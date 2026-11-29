@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration shutdownHook="disable">
+<Configuration>
     <Appenders>
         <Console name="Console" target="SYSTEM_ERR">
             <PatternLayout pattern="[%level] %msg%n"/>

@@ -367,7 +367,7 @@ public class WorkshopSystemImpl implements WorkshopSystem {
 
     private static IllegalArgumentException rejected(String message) {
         LOGGER.warn("Operation rejected: {}", message);
-        return rejected(message);
+        return rejected(message,null);
     }
 
     private static IllegalArgumentException rejected(String message, Throwable cause) {
