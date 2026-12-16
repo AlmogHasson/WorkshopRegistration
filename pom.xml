@@ -21,7 +21,7 @@
         <commons-csv.version>1.14.1</commons-csv.version>
         <log4j.version>2.26.1</log4j.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
-        <workshops.tester.version>${workshops.api.version}</workshops.tester.version>
+        <workshops.tester.version>3.0</workshops.tester.version>
         <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
         <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
     </properties>
