@@ -2,11 +2,12 @@ package patmal.workshops.student.impl.app;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
 import patmal.workshops.api.model.Workshop;
-import patmal.workshops.student.impl.logic.WorkshopSystemImpl;
+import patmal.workshops.student.impl.logic.WorkshopConfiguration;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -21,8 +22,13 @@ public class Main {
             return;
         }
 
-        WorkshopSystem system = new WorkshopSystemImpl();
-        List<Student> students = system.importStudentDataFromFile(new File(args[0]));
+        try (var context = new AnnotationConfigApplicationContext(WorkshopConfiguration.class)) {
+            runDemo(context.getBean(WorkshopSystem.class), new File(args[0]));
+        }
+    }
+
+    private static void runDemo(WorkshopSystem system, File source) {
+        List<Student> students = system.importStudentDataFromFile(source);
         if (students.size() < 3) {
             throw new IllegalArgumentException("The demo needs at least three students.");
         }

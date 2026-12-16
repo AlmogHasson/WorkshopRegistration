@@ -15,6 +15,7 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <workshops.api.version>2.0</workshops.api.version>
+        <spring-framework.version>6.2.19</spring-framework.version>
         <commons-validator.version>1.11.0</commons-validator.version>
         <gson.version>2.15.0</gson.version>
         <commons-csv.version>1.14.1</commons-csv.version>
@@ -32,6 +33,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <dependency>
                 <groupId>patmal.workshops</groupId>
                 <artifactId>model</artifactId>
