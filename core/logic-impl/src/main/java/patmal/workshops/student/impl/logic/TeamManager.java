@@ -3,6 +3,7 @@ package patmal.workshops.student.impl.logic;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Student;
@@ -24,13 +25,43 @@ class TeamManager {
     private static final Logger LOGGER = LogManager.getLogger(TeamManager.class);
 
     private final WorkshopRepository repository;
+    private final int minTeamSize;
+    private final int maxTeamSize;
+    private final int maxStudentsPerInstructor;
 
     @Autowired
-    TeamManager(WorkshopRepository repository) {
+    TeamManager(WorkshopRepository repository,
+                @Value("${team.min-students}") int minTeamSize,
+                @Value("${team.max-students}") int maxTeamSize,
+                @Value("${instructor.max-students}") int maxStudentsPerInstructor) {
+        if (minTeamSize <= 0 || maxTeamSize < minTeamSize) {
+            throw new IllegalArgumentException(
+                    "team.min-students must be positive and at most team.max-students.");
+        }
+        if (maxStudentsPerInstructor < minTeamSize) {
+            throw new IllegalArgumentException(
+                    "instructor.max-students must be at least team.min-students.");
+        }
+
         this.repository = repository;
+        this.minTeamSize = minTeamSize;
+        this.maxTeamSize = maxTeamSize;
+        this.maxStudentsPerInstructor = maxStudentsPerInstructor;
+
+        LOGGER.info("Team size limits are {} to {} students, with at most {} students per instructor.",
+                minTeamSize, maxTeamSize, maxStudentsPerInstructor);
     }
 
     Team createTeam(String name, Workshop workshop, List<String> members) {
+        if (members == null || members.size() < minTeamSize || members.size() > maxTeamSize) {
+            throw rejected("Teams must have between " + minTeamSize + " and " + maxTeamSize + " students.");
+        }
+
+        Instructor instructor = workshop == null ? null : workshop.getInstructor();
+        if (instructor == null) {
+            throw rejected("A team can only register for a workshop with an instructor.");
+        }
+
         Set<String> seenIds = new HashSet<>();
         List<Student> studentList = new ArrayList<>();
         List<Team> existingTeams = repository.getTeams();
@@ -57,6 +88,12 @@ class TeamManager {
             }
 
             studentList.add(student);
+        }
+
+        int assignedStudents = getStudentsOfInstructor(instructor.getId()).size();
+        if (studentList.size() > maxStudentsPerInstructor - assignedStudents) {
+            throw rejected("Instructor " + instructor.getId() + " would exceed the limit of "
+                    + maxStudentsPerInstructor + " students.");
         }
 
         TeamImpl team = new TeamImpl(repository.nextTeamId(), name, studentList, workshop);
